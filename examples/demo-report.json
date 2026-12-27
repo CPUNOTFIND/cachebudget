@@ -1,0 +1,157 @@
+{
+  "all_candidates_combination_bonus_bytes": 3145728,
+  "complete": true,
+  "elapsed_seconds": 0.0,
+  "overall_known_unique_allocated_bytes": 11534336,
+  "overall_logical_name_bytes": 18874368,
+  "paths_included": false,
+  "roots": [
+    {
+      "directories": 1,
+      "entries": 4,
+      "file_names": 4,
+      "known_unique_allocated_bytes": 10485760,
+      "label": "uv-cache",
+      "logical_name_bytes": 10485760,
+      "partial": false,
+      "role": "candidate",
+      "skipped": {},
+      "uncertain_groups": 0,
+      "volume": "volume-1"
+    },
+    {
+      "directories": 1,
+      "entries": 2,
+      "file_names": 2,
+      "known_unique_allocated_bytes": 4194304,
+      "label": "build-cache",
+      "logical_name_bytes": 4194304,
+      "partial": false,
+      "role": "candidate",
+      "skipped": {},
+      "uncertain_groups": 0,
+      "volume": "volume-1"
+    },
+    {
+      "directories": 1,
+      "entries": 1,
+      "file_names": 1,
+      "known_unique_allocated_bytes": 4194304,
+      "label": "app-venv",
+      "logical_name_bytes": 4194304,
+      "partial": false,
+      "role": "retain",
+      "skipped": {},
+      "uncertain_groups": 0,
+      "volume": "volume-1"
+    }
+  ],
+  "scenarios": [
+    {
+      "blocked_by_other_roots_allocated_bytes": 7340032,
+      "blocked_by_outside_allocated_bytes": 1048576,
+      "conditional_last_link_allocated_bytes": 2097152,
+      "explanations": [
+        {
+          "allocated_bytes": 4194304,
+          "other_roots": [
+            "app-venv"
+          ],
+          "outside_links_per_identity": 0,
+          "reason": "remaining_roots"
+        },
+        {
+          "allocated_bytes": 3145728,
+          "other_roots": [
+            "build-cache"
+          ],
+          "outside_links_per_identity": 0,
+          "reason": "remaining_roots"
+        },
+        {
+          "allocated_bytes": 1048576,
+          "other_roots": [],
+          "outside_links_per_identity": 1,
+          "reason": "unobserved_hardlinks"
+        }
+      ],
+      "explanations_omitted": 0,
+      "file_names": 4,
+      "known_identity_groups": 4,
+      "known_unique_allocated_bytes": 10485760,
+      "logical_name_bytes": 10485760,
+      "selected": [
+        "uv-cache"
+      ],
+      "uncertain_groups": 0,
+      "uncredited_file_names": 0
+    },
+    {
+      "blocked_by_other_roots_allocated_bytes": 3145728,
+      "blocked_by_outside_allocated_bytes": 0,
+      "conditional_last_link_allocated_bytes": 1048576,
+      "explanations": [
+        {
+          "allocated_bytes": 3145728,
+          "other_roots": [
+            "uv-cache"
+          ],
+          "outside_links_per_identity": 0,
+          "reason": "remaining_roots"
+        }
+      ],
+      "explanations_omitted": 0,
+      "file_names": 2,
+      "known_identity_groups": 2,
+      "known_unique_allocated_bytes": 4194304,
+      "logical_name_bytes": 4194304,
+      "selected": [
+        "build-cache"
+      ],
+      "uncertain_groups": 0,
+      "uncredited_file_names": 0
+    },
+    {
+      "blocked_by_other_roots_allocated_bytes": 4194304,
+      "blocked_by_outside_allocated_bytes": 1048576,
+      "conditional_last_link_allocated_bytes": 6291456,
+      "explanations": [
+        {
+          "allocated_bytes": 4194304,
+          "other_roots": [
+            "app-venv"
+          ],
+          "outside_links_per_identity": 0,
+          "reason": "remaining_roots"
+        },
+        {
+          "allocated_bytes": 1048576,
+          "other_roots": [],
+          "outside_links_per_identity": 1,
+          "reason": "unobserved_hardlinks"
+        }
+      ],
+      "explanations_omitted": 0,
+      "file_names": 6,
+      "known_identity_groups": 5,
+      "known_unique_allocated_bytes": 11534336,
+      "logical_name_bytes": 14680064,
+      "selected": [
+        "uv-cache",
+        "build-cache"
+      ],
+      "uncertain_groups": 0,
+      "uncredited_file_names": 0
+    }
+  ],
+  "schema_version": 1,
+  "stopped_reason": null,
+  "tool_version": "0.1.0",
+  "volume_count": 1,
+  "warnings": [
+    "Metadata observations are not an atomic filesystem snapshot.",
+    "Last-link allocation is conditional, not verified physical free-space gain or a safe-to-delete classification.",
+    "Reflinks, snapshots, compression, open handles and filesystem overhead can change actual free space.",
+    "Symlinks/reparse points, other filesystems and special entries are excluded."
+  ]
+}

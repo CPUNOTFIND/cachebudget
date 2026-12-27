@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+.smoke/
+build/
+dist/
+.coverage
+# Users may redirect private local snapshots here; never commit them.
+local-reports/

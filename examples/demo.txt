@@ -1,0 +1,25 @@
+CacheBudget | Read-only allocation audit
+Inventory: observed complete  |  Volumes: 1
+
+Root / role                             Logical names   Known allocated
+uv-cache / candidate                        10.00 MiB         10.00 MiB
+build-cache / candidate                      4.00 MiB          4.00 MiB
+app-venv / retain                            4.00 MiB          4.00 MiB
+
+What-if: unlink every regular file name under selected candidate roots
+Conditional allocation    Blocked by others    Blocked outside audit
+  uv-cache
+          2.00 MiB             7.00 MiB                1.00 MiB
+      - 4.00 MiB also in app-venv
+      - 3.00 MiB also in build-cache
+      - 1.00 MiB has unobserved hard links
+  build-cache
+          1.00 MiB             3.00 MiB                     0 B
+      - 3.00 MiB also in uv-cache
+  uv-cache + build-cache
+          6.00 MiB             4.00 MiB                1.00 MiB
+      - 4.00 MiB also in app-venv
+      - 1.00 MiB has unobserved hard links
+All-candidate combination bonus: 3.00 MiB
+
+Conditional estimate, NOT guaranteed free space. No files deleted.
