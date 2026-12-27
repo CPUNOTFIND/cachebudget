@@ -8,6 +8,7 @@ import time
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 from .metadata import FileMeta, directory_id, file_meta, posix_meta, skipped_link
 
@@ -140,12 +141,15 @@ def build_roots(specs: list[tuple[str, str, str]]) -> list[Root]:
 
 
 class Scanner:
-    def __init__(self, *, max_entries: int = 500_000, max_depth: int = 96, max_seconds: float = 60.0):
+    def __init__(self, *, max_entries: int = 500_000, max_depth: int = 96, max_seconds: float = 60.0, _clock: Callable[[], float] | None = None):
         if not 1 <= max_entries <= 10_000_000 or not 1 <= max_depth <= 128 or not 0 < max_seconds <= 3600:
             raise AuditError("Scan limits must be positive and within the documented maxima.")
         self.max_entries = max_entries
         self.max_depth = max_depth
         self.max_seconds = max_seconds
+        # A deterministic clock can be injected for deadline regressions.
+        # Runtime still uses the OS monotonic clock, not wall time.
+        self._clock = _clock if _clock is not None else time.monotonic
         self.groups: dict[tuple, Group] = {}
         self.unknowns: list[Group] = []
         self.seen_dirs: set[tuple] = set()
@@ -158,7 +162,7 @@ class Scanner:
         self.unknowns.clear()
         self.seen_dirs.clear()
         self.entries, self.stopped = 0, None
-        self.start = time.monotonic()
+        self.start = self._clock()
         stats = {r.name: RootStats() for r in roots}
         try:
             for root in roots:
@@ -182,10 +186,15 @@ class Scanner:
             self.stopped = "cancelled"
             for root in roots:
                 stats[root.name].partial = True
-        return Inventory(roots, stats, [*self.groups.values(), *self.unknowns], time.monotonic() - self.start, self.stopped)
+        elapsed = self._clock() - self.start
+        # A final metadata call/close may have used the remaining budget with
+        # no next entry to trigger _stopped(). Label it as over-budget too.
+        if self.stopped is None and elapsed >= self.max_seconds:
+            self.stopped = "time_limit"
+        return Inventory(roots, stats, [*self.groups.values(), *self.unknowns], elapsed, self.stopped)
 
     def _stopped(self) -> bool:
-        if self.stopped is None and time.monotonic() - self.start >= self.max_seconds:
+        if self.stopped is None and self._clock() - self.start >= self.max_seconds:
             self.stopped = "time_limit"
         return self.stopped is not None
 

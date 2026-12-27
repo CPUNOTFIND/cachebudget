@@ -163,9 +163,37 @@ class Fixture(unittest.TestCase):
         self.assertEqual(data["roots"][0]["skipped"]["depth_limit"], 1)
 
     def test_time_limit_returns_partial(self):
-        data = self.audit(max_seconds=1e-12)
+        # Windows monotonic resolution can leave two adjacent reads equal.
+        # Simulate a coarse clock and an exact measured budget boundary.
+        self.file(self.a)
+        ticks = iter((100.0, 100.0, 101.0))
+        data = self.audit(max_seconds=1.0, _clock=lambda: next(ticks, 101.0))
         self.assertFalse(data["complete"])
         self.assertEqual(data["stopped_reason"], "time_limit")
+        self.assertEqual(sum(r["entries"] for r in data["roots"]), 0)
+
+    def test_sub_tick_observation_is_not_invented_elapsed_time(self):
+        # A tiny requested limit does not prove expiry if all OS clock reads
+        # are the same tick; a real subsequent tick will trigger the stop.
+        data = self.audit(max_seconds=1e-12, _clock=lambda: 100.0)
+        self.assertTrue(data["complete"])
+        self.assertIsNone(data["stopped_reason"])
+        self.assertEqual(data["elapsed_seconds"], 0.0)
+
+    def test_deadline_expired_on_final_metadata_boundary(self):
+        # Three empty roots finish inside one coarse tick, but the final
+        # cooperative clock check observes that the deadline has just elapsed.
+        ticks = iter((100.0, 100.0, 100.0, 100.0, 101.0))
+        data = self.audit(max_seconds=1.0, _clock=lambda: next(ticks, 101.0))
+        self.assertFalse(data["complete"])
+        self.assertEqual(data["stopped_reason"], "time_limit")
+
+    def test_interrupted_walk_preserves_cancel_reason_and_partial_flag(self):
+        with patch.object(Scanner, "_walk_fd", side_effect=KeyboardInterrupt), patch.object(Scanner, "_walk_path", side_effect=KeyboardInterrupt):
+            data = self.audit(max_seconds=60, _clock=lambda: 100.0)
+        self.assertFalse(data["complete"])
+        self.assertEqual(data["stopped_reason"], "cancelled")
+        self.assertTrue(all(r["partial"] for r in data["roots"]))
 
     def test_whole_scan_never_reads_regular_contents(self):
         self.file(self.a)

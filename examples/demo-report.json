@@ -146,7 +146,7 @@
   ],
   "schema_version": 1,
   "stopped_reason": null,
-  "tool_version": "0.1.0",
+  "tool_version": "0.1.1",
   "volume_count": 1,
   "warnings": [
     "Metadata observations are not an atomic filesystem snapshot.",
